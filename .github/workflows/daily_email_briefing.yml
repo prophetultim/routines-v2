@@ -1,0 +1,44 @@
+name: Daily Email Briefing
+
+on:
+  schedule:
+    # Every day at 08:00 UTC — adjust TZ offset if needed (e.g. 06:00 UTC = 08:00 Paris summer)
+    - cron: "0 6 * * *"
+  workflow_dispatch:   # Manual trigger for testing
+
+jobs:
+  analyze:
+    name: Analyze Emails & Generate Briefing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run email analyzer
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_TOKEN_JSON: ${{ secrets.GMAIL_TOKEN_JSON }}
+          # Optional: send briefing as Gmail draft to yourself
+          SUMMARY_RECIPIENT_EMAIL: ${{ secrets.SUMMARY_RECIPIENT_EMAIL }}
+          CREATE_GMAIL_DRAFT: "true"
+          REPORT_OUTPUT_DIR: reports
+        run: python src/email_analyzer.py
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: briefing-${{ github.run_id }}
+          path: reports/*.md
+          retention-days: 30
