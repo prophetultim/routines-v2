@@ -23,10 +23,7 @@ from googleapiclient.discovery import build
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
 
-SCOPES = [
-    "https://www.googleapis.com/auth/gmail.readonly",
-    "https://www.googleapis.com/auth/gmail.compose",
-]
+SCOPES = ["https://mail.google.com/"]
 
 ANALYSIS_PROMPT = """\
 Tu es un assistant exécutif de haut niveau chargé d'analyser des e-mails professionnels. \
