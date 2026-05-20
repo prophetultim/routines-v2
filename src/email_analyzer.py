@@ -23,10 +23,7 @@ from googleapiclient.discovery import build
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
 
-SCOPES = [
-    "https://www.googleapis.com/auth/gmail.readonly",
-    "https://www.googleapis.com/auth/gmail.compose",
-]
+SCOPES = ["https://mail.google.com/"]
 
 ANALYSIS_PROMPT = """\
 Tu es un assistant exécutif de haut niveau chargé d'analyser des e-mails professionnels. \
@@ -236,11 +233,11 @@ def format_report(analysis: dict) -> str:
     # Executive summary
     lines.append("## RÉSUMÉ EXÉCUTIF")
     lines.append(f"**Emails analysés :** {r.get('nombre_total', 0)}  |  "
-                 f"🔴 Urgent: {r.get('urgent', 0)}  |  "
-                 f"🟠 Important: {r.get('important', 0)}  |  "
-                 f"🟡 À traiter: {r.get('a_traiter_plus_tard', 0)}  |  "
-                 f"🔵 Info: {r.get('information', 0)}  |  "
-                 f"⚫ Spam: {r.get('spam', 0)}")
+                 f"URGENT: {r.get('urgent', 0)}  |  "
+                 f"Important: {r.get('important', 0)}  |  "
+                 f"A traiter: {r.get('a_traiter_plus_tard', 0)}  |  "
+                 f"Info: {r.get('information', 0)}  |  "
+                 f"Spam: {r.get('spam', 0)}")
     lines.append("")
 
     lines.append("### 3 SUJETS CRITIQUES DU JOUR")
@@ -249,7 +246,7 @@ def format_report(analysis: dict) -> str:
     lines.append("")
 
     if r.get("risques"):
-        lines.append("### ⚠️ RISQUES / BLOCAGES")
+        lines.append("### RISQUES / BLOCAGES")
         for risk in r["risques"]:
             lines.append(f"- {risk}")
         lines.append("")
@@ -267,16 +264,16 @@ def format_report(analysis: dict) -> str:
         lines.append("## TABLEAU DES E-MAILS PRIORITAIRES")
         lines.append("")
         priority_icon = {
-            "URGENT": "🔴", "IMPORTANT": "🟠",
-            "A_TRAITER_PLUS_TARD": "🟡", "INFORMATION": "🔵", "SPAM": "⚫"
+            "URGENT": "[URGENT]", "IMPORTANT": "[IMPORTANT]",
+            "A_TRAITER_PLUS_TARD": "[A TRAITER]", "INFORMATION": "[INFO]", "SPAM": "[SPAM]"
         }
 
         for e in emails_p:
             icon = priority_icon.get(e.get("priorite", ""), "")
-            lines.append(f"### {icon} [{e.get('priorite')}] {e.get('sujet', '')}")
+            lines.append(f"### {icon} {e.get('sujet', '')}")
             lines.append(f"**De :** {e.get('de', '')}  |  **Deadline :** {e.get('deadline') or 'aucune'}")
             if e.get("signalement"):
-                lines.append(f"**⚠️ SIGNALEMENT :** {e['signalement']}")
+                lines.append(f"**SIGNALEMENT :** {e['signalement']}")
             lines.append("")
             lines.append(f"**Résumé :** {e.get('resume', '')}")
             if e.get("actions"):
@@ -295,7 +292,7 @@ def format_report(analysis: dict) -> str:
         lines.append("---")
         lines.append("## TO-DO LIST PRIORISÉE")
         for t in todo:
-            lines.append(f"{t.get('priorite', '-')}. **{t.get('action', '')}**  ← {t.get('contexte', '')}")
+            lines.append(f"{t.get('priorite', '-')}. **{t.get('action', '')}**  <- {t.get('contexte', '')}")
         lines.append("")
 
     # Pending
@@ -346,7 +343,7 @@ def main():
 
     if not emails:
         log.info("No new emails in the last 24h. Exiting.")
-        print("## BRIEFING MATINAL\n\nAucun e-mail reçu depuis hier. Boîte vide. ✅")
+        print("## BRIEFING MATINAL\n\nAucun e-mail reçu depuis hier. Boite vide.")
         return
 
     analysis = analyze_with_claude(emails)
