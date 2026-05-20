@@ -1,0 +1,12 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+venv/
+reports/
+*.egg-info/
+dist/
+build/
+.DS_Store
+token.json
+client_secret*.json
